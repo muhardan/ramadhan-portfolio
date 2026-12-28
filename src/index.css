@@ -1,0 +1,439 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #ebf0ee;
+  --color-surface: #ffffff;
+  --color-mist: #e3eae7;
+  --color-line: rgba(12, 18, 17, 0.12);
+  --color-line-strong: rgba(12, 18, 17, 0.22);
+  --color-ink: #0c1211;
+  --color-ink-soft: #434f4c;
+  --color-accent: #0a5c4b;
+  --color-accent-hover: #074437;
+  --color-accent-wash: rgba(10, 92, 75, 0.1);
+}
+
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Grouped Apple ground (cool mist page, crisp opaque white content cards) */
+  --lg-ground: #ebf0ee;
+  --lg-ground-2: #e0e7e4;
+  --lg-surface: #ffffff;
+  --lg-separator: rgba(12, 18, 17, 0.12);
+  --lg-fill: rgba(12, 18, 17, 0.065);
+
+  /* Liquid Glass optical tokens (adapted from apple-liquid-glass tokens.css) */
+  --glass: rgba(252, 253, 252, 0.74);
+  --glass-thick: rgba(250, 252, 251, 0.94);
+  --glass-refract: rgba(250, 252, 251, 0.44);
+  --glass-text-refract: rgba(252, 253, 252, 0.68);
+  --glass-rim: rgba(255, 255, 255, 0.92);
+  --glass-rim-2: rgba(255, 255, 255, 0.36);
+  --glass-edge: rgba(12, 18, 17, 0.1);
+  --glass-shadow:
+    0 12px 34px -10px rgba(12, 18, 17, 0.16),
+    0 2px 6px rgba(12, 18, 17, 0.06);
+  --glass-blur: saturate(190%) blur(24px);
+  --glass-sheen: 0.38;
+
+  /* Uneven bevel rim gradient: bright upper-left, faint mid, lifts lower-right */
+  --rim-1: rgba(255, 255, 255, 0.96);
+  --rim-2: rgba(255, 255, 255, 0.18);
+  --rim-3: rgba(255, 255, 255, 0.68);
+
+  /* Clear dark glass over imagery (35%–45% HIG dimming layer for crisp legibility over bright collars/photos) */
+  --glass-dark-bg: rgba(12, 18, 17, 0.42);
+  --glass-dark-refract: rgba(12, 18, 17, 0.28);
+  --glass-dark-thick: rgba(12, 18, 17, 0.92);
+  --glass-dark-rim-1: rgba(255, 255, 255, 0.68);
+  --glass-dark-rim-2: rgba(255, 255, 255, 0.12);
+  --glass-dark-rim-3: rgba(255, 255, 255, 0.42);
+
+  /* Content-layer elevation: opaque cards with soft real shadows, never glass */
+  --card-shadow:
+    0 1px 2px rgba(12, 18, 17, 0.04),
+    0 10px 28px -12px rgba(12, 18, 17, 0.09);
+  --card-shadow-h:
+    0 2px 6px rgba(12, 18, 17, 0.06),
+    0 22px 44px -18px rgba(10, 92, 75, 0.18);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--lg-ground);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--lg-ground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Rich tonal ambient ground so floating glass visibly refracts color & light */
+  .liquid-ambient-field {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    pointer-events: none;
+    background:
+      radial-gradient(64% 52% at 10% 8%, rgba(10, 92, 75, 0.15) 0%, rgba(10, 92, 75, 0) 64%),
+      radial-gradient(50% 46% at 88% 12%, rgba(124, 158, 152, 0.24) 0%, rgba(124, 158, 152, 0) 66%),
+      radial-gradient(56% 48% at 76% 56%, rgba(10, 92, 75, 0.11) 0%, rgba(10, 92, 75, 0) 68%),
+      radial-gradient(46% 44% at 16% 78%, rgba(140, 166, 162, 0.2) 0%, rgba(140, 166, 162, 0) 66%),
+      radial-gradient(40% 34% at 50% 28%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%),
+      linear-gradient(180deg, var(--lg-ground) 0%, var(--lg-ground-2) 100%);
+  }
+
+  /* Scroll edge dissolve beneath the fixed floating navigation chrome (pure gradient, zero stacked GPU blur) */
+  .lg-scroll-edge {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 35;
+    height: 88px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(235, 240, 238, 0.86) 0%,
+      rgba(235, 240, 238, 0.42) 52%,
+      rgba(235, 240, 238, 0) 100%
+    );
+  }
+
+  /*
+   * Content-layer cards: strictly OPAQUE white surface with layered shadow.
+   * Per Apple Liquid Glass HIG: glass lives on functional chrome, never content cards.
+   */
+  .bezel-shell {
+    background: rgba(255, 255, 255, 0.78);
+    border: 0.5px solid rgba(12, 18, 17, 0.08);
+    padding: 0.45rem;
+    border-radius: 1.75rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .bezel-core {
+    background: var(--lg-surface);
+    border-radius: calc(1.75rem - 0.45rem);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  /* =====================================================================
+     Real Apple Liquid Glass Primitive (functional chrome layer only)
+     Uses SVG <feDisplacementMap> via public/refraction.js + uneven 1px
+     bevel gradient ring (::before) + top specular sheen (::after).
+     ===================================================================== */
+  .glass {
+    position: relative;
+    isolation: isolate;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      inset 0 0 0 0.5px var(--glass-rim-2),
+      inset 0 -1px 1.5px rgba(10, 92, 75, 0.07),
+      var(--glass-shadow);
+  }
+
+  /* Top specular sheen: separates curved glass from flat transparency */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, var(--glass-sheen)) 0%,
+      rgba(255, 255, 255, calc(var(--glass-sheen) * 0.25)) 32%,
+      rgba(255, 255, 255, 0) 60%
+    );
+  }
+
+  /* Uneven 1px bevel gradient ring (bright upper-left, faint sides, brighter lower-right) */
+  .glass::before,
+  .glass-clear::before,
+  .glass-clear-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg, var(--rim-1) 0%, var(--rim-2) 45%, var(--rim-3) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  .glass-clear-dark::before {
+    background: linear-gradient(
+      135deg,
+      var(--glass-dark-rim-1) 0%,
+      var(--glass-dark-rim-2) 45%,
+      var(--glass-dark-rim-3) 100%
+    );
+  }
+
+  /* Active refraction tint adjustment (set by refraction.js .is-refracting) */
+  .glass.is-refracting {
+    background-color: var(--glass-refract);
+  }
+
+  /* Text-heavy glass (nav, sheets, sticky headers) keeps stronger tint for WCAG AA */
+  .glass.glass-text.is-refracting {
+    background-color: var(--glass-text-refract);
+  }
+
+  /* Clear variant over photos / media */
+  .glass-clear {
+    position: relative;
+    isolation: isolate;
+    background-color: rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: saturate(175%) blur(12px);
+    backdrop-filter: saturate(175%) blur(12px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 10px 26px -10px rgba(12, 18, 17, 0.22);
+  }
+
+  .glass-clear.is-refracting {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Clear dark variant over portraits & bright photography (35% HIG dimming layer) */
+  .glass-clear-dark {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--glass-dark-bg);
+    background-image: linear-gradient(rgba(8, 14, 12, 0.44), rgba(8, 14, 12, 0.56));
+    -webkit-backdrop-filter: saturate(175%) blur(14px);
+    backdrop-filter: saturate(175%) blur(14px);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.32),
+      0 12px 28px -12px rgba(0, 0, 0, 0.46);
+  }
+
+  .glass-clear-dark.is-refracting {
+    background-color: var(--glass-dark-refract);
+  }
+
+  /* Mirror mode layers generated by refraction.js for Safari & Firefox */
+  .lg-refract-mirror,
+  .lg-refract-tint {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .lg-refract-bend {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lg-refract-tint {
+    background-color: var(--glass-refract);
+  }
+
+  .glass-text > .lg-refract-tint {
+    background-color: var(--glass-text-refract);
+  }
+
+  .glass-clear > .lg-refract-tint {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .glass-clear-dark > .lg-refract-tint {
+    background-color: rgba(12, 18, 17, 0.24);
+    background-image: linear-gradient(rgba(8, 14, 12, 0.35), rgba(8, 14, 12, 0.42));
+  }
+
+  /* Raised thumb inside glass segmented rails & navbar */
+  .glass-thumb-dark {
+    background: linear-gradient(180deg, #1b2825 0%, #0c1211 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      0 5px 14px -5px rgba(12, 18, 17, 0.5);
+  }
+
+  .glass-thumb-light {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(235, 243, 240, 0.92) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 3px 10px -3px rgba(10, 92, 75, 0.2),
+      0 1px 2px rgba(12, 18, 17, 0.06);
+  }
+
+  /* Mobile full-screen navigation glass sheet */
+  .glass-sheet {
+    background: rgba(242, 246, 245, 0.84);
+    -webkit-backdrop-filter: saturate(185%) blur(32px);
+    backdrop-filter: saturate(185%) blur(32px);
+  }
+
+  /* Opaque fallback when browser lacks backdrop-filter support entirely */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-clear,
+    .glass-sheet {
+      background: var(--glass-thick);
+    }
+
+    .glass-clear-dark {
+      background: var(--glass-dark-thick);
+    }
+
+    .lg-scroll-edge {
+      background: linear-gradient(
+        180deg,
+        rgba(235, 240, 238, 0.92) 0%,
+        rgba(235, 240, 238, 0) 100%
+      );
+    }
+  }
+
+  /* Mobile GPU blur clamping so glass stays crisp at 60fps without lag or crashes */
+  @media (max-width: 767px) {
+    :root {
+      --glass-blur: saturate(165%) blur(14px);
+    }
+
+    .glass-sheet {
+      -webkit-backdrop-filter: saturate(165%) blur(18px);
+      backdrop-filter: saturate(165%) blur(18px);
+    }
+
+    .glass-clear-dark {
+      -webkit-backdrop-filter: saturate(160%) blur(10px);
+      backdrop-filter: saturate(160%) blur(10px);
+    }
+  }
+
+  /* Accessibility fallback: prefers-reduced-transparency */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass.is-refracting,
+    .glass.glass-text.is-refracting,
+    .glass-clear,
+    .glass-clear.is-refracting,
+    .glass-sheet,
+    .glass-thumb-light {
+      background: var(--glass-thick);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .glass::after {
+      display: none;
+    }
+
+    .glass::before,
+    .glass-clear::before {
+      background: rgba(12, 18, 17, 0.14);
+    }
+
+    .glass-clear-dark,
+    .glass-clear-dark.is-refracting,
+    .glass-thumb-dark {
+      background: var(--glass-dark-thick);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .lg-scroll-edge {
+      display: none;
+    }
+  }
+}
+
+/* Press feedback for tactile controls (Apple HIG: every control needs a press state) */
+.tactile-press {
+  transition:
+    transform 140ms var(--ease-out-expo),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.tactile-press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plate-hover {
+    transition:
+      transform 420ms var(--ease-out-expo),
+      box-shadow 420ms var(--ease-out-expo);
+  }
+
+  .plate-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-shadow-h);
+  }
+
+  .plate-hover:hover .plate-img {
+    transform: scale(1.035);
+  }
+
+  .plate-img {
+    transition: transform 680ms var(--ease-out-expo);
+  }
+}
