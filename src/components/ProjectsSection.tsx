@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState, type PointerEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,7 +11,13 @@ import {
   type ProjectCategory,
   type ProjectItem,
 } from '../data/portfolio';
-import { EASE_DRAWER, EASE_EXPO, Reveal } from './MotionPrimitives';
+import {
+  EASE_DRAWER,
+  EASE_EXPO,
+  ImageReveal,
+  Reveal,
+  prefetchImage,
+} from './MotionPrimitives';
 import { DocumentWatermark } from './WatermarkOverlay';
 import { useLiquidGlassRefresh } from './LiquidGlass';
 
@@ -83,6 +89,37 @@ export function ProjectsSection() {
       ? [{ src: selected.image, alt: selected.imageAlt, caption: selected.summary }]
       : [];
   const activeMedia = activeMediaList[mediaIndex] ?? activeMediaList[0];
+  const selectedIdx = selected ? filtered.findIndex((p) => p.id === selected.id) : -1;
+
+  const prefetchProjectMedia = (project: ProjectItem) => {
+    prefetchImage(project.image);
+    project.gallery?.forEach((m) => prefetchImage(m.src));
+  };
+
+  const handleCardPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+    if (reduce || e.pointerType !== 'mouse') return;
+    const spot = e.currentTarget.querySelector<HTMLDivElement>('[data-spotlight]');
+    if (!spot) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spot.style.background = `radial-gradient(360px circle at ${x}px ${y}px, rgba(10, 92, 75, 0.085), transparent 62%)`;
+    spot.style.opacity = '1';
+  };
+
+  const handleCardPointerLeave = (e: PointerEvent<HTMLButtonElement>) => {
+    const spot = e.currentTarget.querySelector<HTMLDivElement>('[data-spotlight]');
+    if (spot) spot.style.opacity = '0';
+  };
+
+  const handleModalSwipe = (_: MouseEvent | globalThis.PointerEvent | TouchEvent, info: PanInfo) => {
+    if (activeMediaList.length <= 1) return;
+    if (info.offset.x < -48 || info.velocity.x < -300) {
+      setMediaIndex((prev) => (prev + 1) % activeMediaList.length);
+    } else if (info.offset.x > 48 || info.velocity.x > 300) {
+      setMediaIndex((prev) => (prev - 1 + activeMediaList.length) % activeMediaList.length);
+    }
+  };
 
   return (
     <section
@@ -175,14 +212,23 @@ export function ProjectsSection() {
               <button
                 type="button"
                 onClick={() => openProject(project)}
+                onPointerEnter={() => prefetchProjectMedia(project)}
+                onFocus={() => prefetchProjectMedia(project)}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={handleCardPointerLeave}
                 aria-label={`Buka detail proyek ${project.title}`}
-                className="bezel-shell plate-hover group flex h-full w-full flex-col text-left"
+                className="bezel-shell plate-hover group relative flex h-full w-full flex-col text-left"
               >
                 <div
-                  className={`bezel-core flex h-full w-full flex-col overflow-hidden ${
+                  className={`bezel-core relative flex h-full w-full flex-col overflow-hidden ${
                     isThirdWide ? 'lg:grid lg:grid-cols-12' : ''
                   }`}
                 >
+                  <div
+                    data-spotlight
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300"
+                  />
                   <div
                     className={`relative overflow-hidden border-b border-[#E6ECE9] bg-[#F4F6F5] ${
                       isThirdWide
@@ -190,15 +236,17 @@ export function ProjectsSection() {
                         : `${aspectClass} w-full`
                     }`}
                   >
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      width={1200}
-                      height={750}
-                      loading="lazy"
-                      decoding="async"
-                      className={`plate-img h-full w-full ${fitClass}`}
-                    />
+                    <ImageReveal className="h-full w-full" delay={Math.min(idx * 0.04, 0.2)}>
+                      <img
+                        src={project.image}
+                        alt={project.imageAlt}
+                        width={1200}
+                        height={750}
+                        loading="lazy"
+                        decoding="async"
+                        className={`plate-img h-full w-full ${fitClass}`}
+                      />
+                    </ImageReveal>
                     <DocumentWatermark
                       label={project.watermarkLabel || '© Muhammad Ramadhan'}
                     />
@@ -269,37 +317,75 @@ export function ProjectsSection() {
               onClick={(e) => e.stopPropagation()}
               className="relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-[1.75rem] border border-[#DCE3E0] bg-white shadow-[0_36px_80px_-28px_rgba(12,18,17,0.45)]"
             >
-              <div className="glass glass-text sticky top-0 z-20 flex items-center justify-between border-b border-[rgba(12,18,17,0.1)] px-6 py-4">
-                <span className="relative z-10 font-mono text-xs text-[#434F4C] tabular-nums">
-                  {selected.index} / {selected.category} · {selected.period}
-                </span>
+              <div className="glass glass-text sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[rgba(12,18,17,0.1)] px-6 py-4">
+                <div className="relative z-10 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-xs text-[#434F4C] tabular-nums">
+                  <span>
+                    {selected.index} / {selected.category} · {selected.period}
+                  </span>
+                  {selectedIdx >= 0 && (
+                    <span className="text-[#0A5C4B]">
+                      Proyek {selectedIdx + 1} / {filtered.length}
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label="Tutup detail proyek"
-                  className="tactile-press relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(12,18,17,0.14)] bg-white/70 text-[#0C1211] hover:border-[#0C1211]"
+                  className="tactile-press relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[rgba(12,18,17,0.14)] bg-white/70 text-[#0C1211] hover:border-[#0C1211]"
                 >
                   <X size={18} weight="regular" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#E6ECE9] bg-[#F1F4F3]">
-                <img
-                  src={activeMedia.src}
-                  alt={activeMedia.alt}
-                  width={1200}
-                  height={675}
-                  decoding="async"
-                  className="h-full w-full object-contain p-2 sm:p-4"
-                />
+              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#E6ECE9] bg-[#F1F4F3] touch-pan-y">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeMedia.src}
+                    drag={!reduce && activeMediaList.length > 1 ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.18}
+                    onDragEnd={handleModalSwipe}
+                    initial={
+                      reduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.985, filter: 'blur(2px)' }
+                    }
+                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    exit={
+                      reduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.985, filter: 'blur(2px)' }
+                    }
+                    transition={{ duration: reduce ? 0.1 : 0.18, ease: EASE_EXPO }}
+                    className={`h-full w-full ${
+                      activeMediaList.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''
+                    }`}
+                  >
+                    <img
+                      src={activeMedia.src}
+                      alt={activeMedia.alt}
+                      width={1200}
+                      height={675}
+                      decoding="async"
+                      draggable={false}
+                      className="h-full w-full object-contain p-2 sm:p-4 select-none"
+                    />
+                  </motion.div>
+                </AnimatePresence>
                 <DocumentWatermark
                   label={selected.watermarkLabel || '© Muhammad Ramadhan · Dokumentasi Asli'}
                   dense
                 />
               </div>
 
-              <div className="bg-[#FAFBFA] px-6 py-3 text-xs text-[#434F4C] border-b border-[#E6ECE9]">
-                {activeMedia.caption}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6ECE9] bg-[#FAFBFA] px-6 py-3 text-xs text-[#434F4C]">
+                <span>{activeMedia.caption}</span>
+                {activeMediaList.length > 1 && (
+                  <span className="shrink-0 font-mono text-[11px] font-medium text-[#0A5C4B] tabular-nums">
+                    Foto {mediaIndex + 1} / {activeMediaList.length}
+                  </span>
+                )}
               </div>
 
               {activeMediaList.length > 1 && (

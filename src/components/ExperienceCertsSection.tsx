@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,9 +15,17 @@ import {
   type CertificationItem,
   type ExperiencePhoto,
 } from '../data/portfolio';
-import { EASE_DRAWER, EASE_EXPO, Reveal } from './MotionPrimitives';
+import {
+  EASE_DRAWER,
+  EASE_EXPO,
+  ImageReveal,
+  Reveal,
+  prefetchImage,
+} from './MotionPrimitives';
 import { DocumentWatermark } from './WatermarkOverlay';
 import { useLiquidGlassRefresh } from './LiquidGlass';
+
+const INITIAL_CERT_LIMIT = 8;
 
 const CERT_CATEGORIES: CertCategory[] = [
   'Semua',
@@ -29,6 +37,7 @@ const CERT_CATEGORIES: CertCategory[] = [
 
 export function ExperienceCertsSection() {
   const [certFilter, setCertFilter] = useState<CertCategory>('Semua');
+  const [showAllCerts, setShowAllCerts] = useState(false);
   const [previewCert, setPreviewCert] = useState<CertificationItem | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<ExperiencePhoto | null>(null);
   const reduce = useReducedMotion();
@@ -39,9 +48,28 @@ export function ExperienceCertsSection() {
       ? CERTIFICATIONS
       : CERTIFICATIONS.filter((c) => c.category === certFilter);
 
+  const visibleCerts =
+    certFilter === 'Semua' && !showAllCerts
+      ? filteredCerts.slice(0, INITIAL_CERT_LIMIT)
+      : filteredCerts;
+
   const openCertById = (certId: string) => {
     const found = CERTIFICATIONS.find((c) => c.id === certId);
     if (found) setPreviewCert(found);
+  };
+
+  const prefetchCertById = (certId?: string) => {
+    if (!certId) return;
+    const found = CERTIFICATIONS.find((c) => c.id === certId);
+    prefetchImage(found?.image);
+  };
+
+  const handlePhotoSwipe = (_: MouseEvent | PointerEvent | TouchEvent, info: PanInfo) => {
+    if (info.offset.x < -48 || info.velocity.x < -300) {
+      navigatePhoto(1);
+    } else if (info.offset.x > 48 || info.velocity.x > 300) {
+      navigatePhoto(-1);
+    }
   };
 
   useEffect(() => {
@@ -129,6 +157,8 @@ export function ExperienceCertsSection() {
                         <button
                           type="button"
                           onClick={() => openCertById(exp.certId!)}
+                          onPointerEnter={() => prefetchCertById(exp.certId)}
+                          onFocus={() => prefetchCertById(exp.certId)}
                           className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0A5C4B]/30 bg-[#FAFBFA] px-3.5 text-[11px] font-semibold text-[#0A5C4B] hover:bg-[#0A5C4B] hover:text-white"
                         >
                           <Eye size={13} aria-hidden="true" />
@@ -165,6 +195,8 @@ export function ExperienceCertsSection() {
                         <button
                           type="button"
                           onClick={() => openCertById(c.certId!)}
+                          onPointerEnter={() => prefetchCertById(c.certId)}
+                          onFocus={() => prefetchCertById(c.certId)}
                           className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-[#0A5C4B] hover:underline"
                         >
                           <Eye size={12} aria-hidden="true" />
@@ -207,6 +239,8 @@ export function ExperienceCertsSection() {
                 <button
                   type="button"
                   onClick={() => setSelectedPhoto(photo)}
+                  onPointerEnter={() => prefetchImage(photo.src)}
+                  onFocus={() => prefetchImage(photo.src)}
                   aria-label={`Perbesar foto ${photo.title}`}
                   className="bezel-shell plate-hover group flex h-full w-full flex-col text-left"
                 >
@@ -216,15 +250,17 @@ export function ExperienceCertsSection() {
                         isWide ? 'aspect-[16/10]' : 'aspect-[4/5]'
                       }`}
                     >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        width={isWide ? 1200 : 960}
-                        height={isWide ? 750 : 1200}
-                        loading="lazy"
-                        decoding="async"
-                        className="plate-img h-full w-full object-cover object-top"
-                      />
+                      <ImageReveal className="h-full w-full" delay={Math.min(idx * 0.04, 0.2)}>
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          width={isWide ? 1200 : 960}
+                          height={isWide ? 750 : 1200}
+                          loading="lazy"
+                          decoding="async"
+                          className="plate-img h-full w-full object-cover object-top"
+                        />
+                      </ImageReveal>
                       <DocumentWatermark label="© Muhammad Ramadhan" />
                     </div>
                     <div className="flex items-baseline justify-between gap-3 p-4">
@@ -297,13 +333,13 @@ export function ExperienceCertsSection() {
           </div>
 
           <motion.div
-            key={certFilter}
+            key={`${certFilter}-${showAllCerts ? 'all' : 'short'}`}
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0.12 : 0.22, ease: EASE_EXPO }}
             className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2"
           >
-            {filteredCerts.map((cert) => (
+            {visibleCerts.map((cert) => (
               <div
                 key={cert.id}
                 className="flex flex-col justify-between gap-4 rounded-2xl border border-[rgba(12,18,17,0.08)] bg-white p-5 shadow-[0_1px_2px_rgba(12,18,17,0.04),0_8px_22px_-12px_rgba(12,18,17,0.08)]"
@@ -330,6 +366,8 @@ export function ExperienceCertsSection() {
                     <button
                       type="button"
                       onClick={() => setPreviewCert(cert)}
+                      onPointerEnter={() => prefetchImage(cert.image)}
+                      onFocus={() => prefetchImage(cert.image)}
                       className="tactile-press inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#0A5C4B]/30 bg-white px-4 text-xs font-semibold text-[#0A5C4B] hover:bg-[#0A5C4B] hover:text-white"
                     >
                       <Eye size={14} weight="regular" aria-hidden="true" />
@@ -340,6 +378,20 @@ export function ExperienceCertsSection() {
               </div>
             ))}
           </motion.div>
+
+          {certFilter === 'Semua' && filteredCerts.length > INITIAL_CERT_LIMIT && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllCerts((prev) => !prev)}
+                className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-full border border-[rgba(12,18,17,0.16)] bg-white px-6 text-xs font-semibold text-[#0C1211] shadow-[0_1px_2px_rgba(12,18,17,0.04)] hover:border-[#0A5C4B] hover:text-[#0A5C4B]"
+              >
+                {showAllCerts
+                  ? 'Tampilkan lebih ringkas'
+                  : `Lihat semua ${filteredCerts.length} sertifikat`}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -382,17 +434,40 @@ export function ExperienceCertsSection() {
                   <X size={18} aria-hidden="true" />
                 </button>
               </div>
-              <div className="relative flex max-h-[70dvh] items-center justify-center overflow-hidden bg-[#F1F4F3] p-3">
-                <img
-                  src={selectedPhoto.src}
-                  alt={selectedPhoto.alt}
-                  width={1200}
-                  height={900}
-                  decoding="async"
-                  draggable={false}
-                  onContextMenu={(e) => e.preventDefault()}
-                  className="max-h-[66dvh] w-auto rounded-lg object-contain select-none"
-                />
+              <div className="relative flex max-h-[70dvh] items-center justify-center overflow-hidden bg-[#F1F4F3] p-3 touch-pan-y">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={selectedPhoto.id}
+                    drag={!reduce ? 'x' : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.18}
+                    onDragEnd={handlePhotoSwipe}
+                    initial={
+                      reduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.985, filter: 'blur(2px)' }
+                    }
+                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                    exit={
+                      reduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.985, filter: 'blur(2px)' }
+                    }
+                    transition={{ duration: reduce ? 0.1 : 0.18, ease: EASE_EXPO }}
+                    className="flex cursor-grab items-center justify-center active:cursor-grabbing"
+                  >
+                    <img
+                      src={selectedPhoto.src}
+                      alt={selectedPhoto.alt}
+                      width={1200}
+                      height={900}
+                      decoding="async"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="max-h-[66dvh] w-auto rounded-lg object-contain select-none"
+                    />
+                  </motion.div>
+                </AnimatePresence>
                 <DocumentWatermark
                   label="© Muhammad Ramadhan · Dokumentasi Asli"
                   dense

@@ -34,6 +34,19 @@ export function Hero() {
     >
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
+          <motion.div
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0.2 : 0.45, ease: EASE_EXPO }}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#0A5C4B]/18 bg-white/80 px-3.5 py-1.5 text-xs font-medium text-[#0C1211] shadow-[0_1px_2px_rgba(12,18,17,0.04)]"
+          >
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span className="status-dot-ring absolute inset-0 rounded-full bg-[#0A5C4B]" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0A5C4B]" />
+            </span>
+            <span>Terbuka untuk Magang Industri · Surabaya</span>
+          </motion.div>
+
           <h1 className="text-[clamp(3rem,7.2vw,6.2rem)] leading-[0.98] font-extrabold tracking-[-0.045em] text-[#0C1211]">
             <MaskedLine delay={0.05}>{PROFILE.headlineLine1}</MaskedLine>
             <MaskedLine delay={0.16} className="pb-2">

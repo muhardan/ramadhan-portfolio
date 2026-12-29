@@ -10,6 +10,16 @@ import {
 export const EASE_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const EASE_DRAWER: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
+const prefetchedUrls = new Set<string>();
+
+export function prefetchImage(src?: string) {
+  if (typeof window === 'undefined' || !src || prefetchedUrls.has(src)) return;
+  prefetchedUrls.add(src);
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = src;
+}
+
 export function ScrollProgress() {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -48,6 +58,36 @@ export function Reveal({ children, className = '', delay = 0, y = 16 }: RevealPr
       viewport={{ once: true, amount: 0.05 }}
       transition={{
         duration: reduce ? 0.2 : 0.48,
+        delay,
+        ease: EASE_EXPO,
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+interface ImageRevealProps {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}
+
+export function ImageReveal({ children, className = '', delay = 0 }: ImageRevealProps) {
+  const reduce = useReducedMotion();
+
+  return (
+    <motion.div
+      className={className}
+      initial={
+        reduce
+          ? { opacity: 0 }
+          : { clipPath: 'inset(7% 0% 0% 0%)', opacity: 0.4, scale: 1.03 }
+      }
+      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.06 }}
+      transition={{
+        duration: reduce ? 0.2 : 0.52,
         delay,
         ease: EASE_EXPO,
       }}

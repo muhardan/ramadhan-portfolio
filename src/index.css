@@ -82,6 +82,16 @@
     background-color: var(--lg-ground);
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -415,6 +425,30 @@
 
 .tactile-press:active:not(:disabled) {
   transform: scale(0.96);
+}
+
+/* Subtle availability indicator pulse (GPU transform/opacity only) */
+@keyframes status-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.status-dot-ring {
+  animation: status-pulse 2.4s var(--ease-out-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot-ring {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

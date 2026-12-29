@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   Check,
@@ -10,10 +11,11 @@ import {
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import { PROFILE } from '../data/portfolio';
-import { MagneticWrap, Reveal } from './MotionPrimitives';
+import { EASE_EXPO, MagneticWrap, Reveal } from './MotionPrimitives';
 
 export function ContactFooter() {
   const [copied, setCopied] = useState(false);
+  const reduce = useReducedMotion();
 
   const handleCopyEmail = async () => {
     try {
@@ -91,19 +93,51 @@ export function ContactFooter() {
                 data-refract-bezel="18"
                 data-refract-blur="5"
                 data-refract-dispersion="0.06"
-                className="glass tactile-press inline-flex min-h-[54px] items-center gap-2.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold text-[#0C1211] hover:text-[#0A5C4B]"
+                className="glass tactile-press inline-flex min-h-[54px] min-w-[200px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-5 text-sm font-semibold text-[#0C1211] hover:text-[#0A5C4B]"
               >
-                {copied ? (
-                  <>
-                    <Check size={17} weight="bold" className="relative z-10 text-[#0A5C4B]" aria-hidden="true" />
-                    <span className="relative z-10">Email Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={17} weight="regular" className="relative z-10" aria-hidden="true" />
-                    <span className="relative z-10">{PROFILE.email}</span>
-                  </>
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  {copied ? (
+                    <motion.span
+                      key="copied"
+                      initial={
+                        reduce
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.96, filter: 'blur(2px)' }
+                      }
+                      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                      exit={
+                        reduce
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.96, filter: 'blur(2px)' }
+                      }
+                      transition={{ duration: reduce ? 0.1 : 0.16, ease: EASE_EXPO }}
+                      className="relative z-10 inline-flex items-center gap-2.5"
+                    >
+                      <Check size={17} weight="bold" className="text-[#0A5C4B]" aria-hidden="true" />
+                      <span>Email Tersalin</span>
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="copy"
+                      initial={
+                        reduce
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.96, filter: 'blur(2px)' }
+                      }
+                      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                      exit={
+                        reduce
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.96, filter: 'blur(2px)' }
+                      }
+                      transition={{ duration: reduce ? 0.1 : 0.16, ease: EASE_EXPO }}
+                      className="relative z-10 inline-flex items-center gap-2.5"
+                    >
+                      <Copy size={17} weight="regular" aria-hidden="true" />
+                      <span>{PROFILE.email}</span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
             </div>
           </Reveal>
