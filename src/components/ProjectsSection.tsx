@@ -145,7 +145,7 @@ export function ProjectsSection() {
           data-refract-bezel="16"
           data-refract-blur="8"
           data-refract-dispersion="0.05"
-          className="glass inline-flex max-w-full flex-wrap gap-1 rounded-[1.5rem] p-1.5 sm:rounded-full"
+          className="glass inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat;

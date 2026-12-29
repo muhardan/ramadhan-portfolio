@@ -181,13 +181,13 @@ export function ExperienceCertsSection() {
                 {COMMITTEES.map((c) => (
                   <li
                     key={c.event}
-                    className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-sm"
+                    className="flex flex-col gap-2 py-4 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-4"
                   >
-                    <div className="max-w-[34ch]">
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold text-[#0C1211]">{c.title}</p>
                       <p className="text-xs text-[#434F4C]">{c.event}</p>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-1">
                       <span className="font-mono text-xs text-[#434F4C] tabular-nums">
                         {c.period}
                       </span>
@@ -197,7 +197,7 @@ export function ExperienceCertsSection() {
                           onClick={() => openCertById(c.certId!)}
                           onPointerEnter={() => prefetchCertById(c.certId)}
                           onFocus={() => prefetchCertById(c.certId)}
-                          className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-[#0A5C4B] hover:underline"
+                          className="tactile-press inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0A5C4B]/25 bg-white/80 px-3 text-[11px] font-semibold text-[#0A5C4B] hover:bg-[#0A5C4B] hover:text-white"
                         >
                           <Eye size={12} aria-hidden="true" />
                           <span>Lihat Sertifikat</span>
@@ -283,7 +283,7 @@ export function ExperienceCertsSection() {
         </div>
 
         <div className="mt-24 border-t border-[#DCE3E0] pt-16">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
               <h3 className="text-2xl font-bold tracking-[-0.03em] text-[#0C1211] sm:text-3xl">
                 Sertifikasi, mentoring, dan pelatihan.
@@ -301,7 +301,7 @@ export function ExperienceCertsSection() {
               data-refract-bezel="16"
               data-refract-blur="8"
               data-refract-dispersion="0.05"
-              className="glass inline-flex max-w-full flex-wrap gap-1 rounded-[1.5rem] p-1.5 sm:rounded-full"
+              className="glass inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {CERT_CATEGORIES.map((cat) => {
                 const isActive = certFilter === cat;
